@@ -5,6 +5,8 @@ import os
 import shutil
 from datetime import datetime
 
+from matching import InvoiceMatching
+
 def extract_all_invoices(dataset_path):
 	if os.path.exists("./invoices_extraction.csv"):
 		extracted_invoices_df = pandas.read_csv("./invoices_extraction.csv")
@@ -28,7 +30,7 @@ def extract_all_invoices(dataset_path):
 	print("Extaction d'information des factures")
 	invoice_extractor_object = InvoiceExtractor()
 
-	dates, vendors, amounts, currencies = [], [], [], [] 
+	dates, vendors, amounts, currencies, invoices_names = [], [], [], [], []
 	for receipts_name in tqdm(os.listdir(dataset_path), total=len(os.listdir(dataset_path))):
 		receipts_path = os.path.join(dataset_path, receipts_name)
 
@@ -37,6 +39,7 @@ def extract_all_invoices(dataset_path):
 		vendors.append(invoice_extraction["vendor"]) 
 		amounts.append(invoice_extraction["amount"])
 		currencies.append(invoice_extraction["currency"]) 
+		invoices_names.append(receipts_name)
 
 	extracted_invoices_df = pandas.DataFrame.from_dict(
 		{
@@ -44,13 +47,17 @@ def extract_all_invoices(dataset_path):
 			"vendors": vendors,
 			"amounts": amounts,
 			"currencies": currencies,
+			"invoices_names": invoices_names,
 		}
 	)
 	extracted_invoices_df.to_csv("invoices_extraction.csv", index=False)
 	return extracted_invoices_df
 
 
+
+
 if __name__ == "__main__":
 	dataset_path="./dataset/receipts"
+	bank_statement_path = "./dataset/bank_statements/releve_01.csv"
 	extracted_invoices_df = extract_all_invoices(dataset_path)
-	print(extracted_invoices_df)
+	InvoiceMatching(bank_statement_path, extracted_invoices_df)
