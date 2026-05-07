@@ -2,8 +2,30 @@ import pandas
 from invoice_extractor import InvoiceExtractor
 from tqdm import tqdm
 import os
+import shutil
+from datetime import datetime
 
 def extract_all_invoices(dataset_path):
+	if os.path.exists("./invoices_extraction.csv"):
+		extracted_invoices_df = pandas.read_csv("./invoices_extraction.csv")
+
+		number_of_extracted_invoices = len(extracted_invoices_df)
+
+		if number_of_extracted_invoices == len(os.listdir(dataset_path)):
+			print("Le fichier existe déjà pas besoin de le recalculer")
+			return extracted_invoices_df
+
+		else:
+			print("Le fichier existe déjà mais ne contient pas le bon nombre d'éléments..")
+			if not os.path.exists("./archive"):
+				os.makedirs("./archive")
+
+			shutil.move(
+				"invoices_extraction.csv", 
+				os.path.join("./archive", f"invoices_extraction{datetime.now().strftime("%Y-%m-%d")}.csv")
+			)
+
+	print("Extaction d'information des factures")
 	invoice_extractor_object = InvoiceExtractor()
 
 	dates, vendors, amounts, currencies = [], [], [], [] 
@@ -16,16 +38,19 @@ def extract_all_invoices(dataset_path):
 		amounts.append(invoice_extraction["amount"])
 		currencies.append(invoice_extraction["currency"]) 
 
-	pandas.DataFrame.from_dict(
+	extracted_invoices_df = pandas.DataFrame.from_dict(
 		{
 			"dates": dates,
 			"vendors": vendors,
 			"amounts": amounts,
 			"currencies": currencies,
 		}
-	).to_csv("invoices_extraction.csv", index=False)
+	)
+	extracted_invoices_df.to_csv("invoices_extraction.csv", index=False)
+	return extracted_invoices_df
 
 
 if __name__ == "__main__":
 	dataset_path="./dataset/receipts"
-	extract_all_invoices(dataset_path)
+	extracted_invoices_df = extract_all_invoices(dataset_path)
+	print(extracted_invoices_df)

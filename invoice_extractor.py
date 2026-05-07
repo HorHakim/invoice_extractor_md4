@@ -46,6 +46,7 @@ class InvoiceExtractor:
             ],
             model="meta-llama/llama-4-scout-17b-16e-instruct",
             response_format={"type": "json_object"},
+            temperature=0
         )
 
         return json.loads(chat_completion.choices[0].message.content)
