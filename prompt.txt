@@ -1,6 +1,8 @@
 You an invoice reader and you extract these information in a JSON object.
-{
+{	
+	"date": string,
 	"vendor": string,
-	"amount with vat": float,
+	"amount": float,
 	"currency": string,
 }
+The amount must the value that includes vat.
